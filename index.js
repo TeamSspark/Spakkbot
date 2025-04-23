@@ -10,8 +10,10 @@ const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.GuildMembers,
-        GatewayIntentBits.MessageContent
+        GatewayIntentBits.GuildMembers
+        // MessageContent intent requires approval in the Discord Developer Portal
+        // If you've enabled it there, you can uncomment the line below
+        // GatewayIntentBits.MessageContent
     ],
     partials: [Partials.Channel, Partials.Message, Partials.GuildMember]
 });
@@ -57,13 +59,18 @@ for (const file of eventFiles) {
 }
 
 // Connect to MongoDB
-mongoose.connect(mongoURI)
-    .then(() => {
-        console.log('Connected to MongoDB');
-    })
-    .catch(err => {
-        console.error('Failed to connect to MongoDB:', err);
-    });
+if (mongoURI) {
+    mongoose.connect(mongoURI)
+        .then(() => {
+            console.log('Connected to MongoDB');
+        })
+        .catch(err => {
+            console.error('Failed to connect to MongoDB:', err);
+            console.log('Bot will continue to run, but database features will not work.');
+        });
+} else {
+    console.warn('MongoDB URI not provided. Bot will run without database functionality.');
+}
 
 // Login to Discord with your client's token
 client.login(process.env.DISCORD_TOKEN);
