@@ -1,0 +1,54 @@
+modules = ["nodejs-20"]
+
+[nix]
+channel = "stable-24_05"
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Discord Bot Server"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "bot_status_check"
+
+[[workflows.workflow]]
+name = "Discord Bot Server"
+author = "agent"
+
+[workflows.workflow.metadata]
+agentRequireRestartOnSave = false
+
+[[workflows.workflow.tasks]]
+task = "packager.installForAll"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm install && node index.js"
+waitForPort = 5000
+
+[[workflows.workflow]]
+name = "bot_status_check"
+author = "agent"
+
+[workflows.workflow.metadata]
+agentRequireRestartOnSave = false
+
+[[workflows.workflow.tasks]]
+task = "packager.installForAll"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = """
+ls -la && echo -e \"
+Package Dependencies:\" && cat package.json 2>/dev/null || echo \"package.json not found\""""
+
+[deployment]
+run = ["sh", "-c", "npm install && node index.js"]
