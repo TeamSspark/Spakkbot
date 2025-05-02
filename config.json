@@ -1,0 +1,10 @@
+{
+    "token": "MTM2NDY1NzU4NDEwMzA5NjQxMQ.GbFREQ.SBhH88-P_Yg--Jb5hcNY_BBC-QA_Ihq3UB3rro",
+    "mongoURL": "mongodb+srv://sparkboyy:admin@sparkboyy.bohrtny.mongodb.net/?retryWrites=true&w=majority&appName=sparkboyy",
+    "botID": "1364657584103096411",
+    "owners": ["1120300490274639883", "1100059318545567755"],
+    "supportServer": "https://discord.gg/fTUyPSMwPR",
+    "premiumWebhookURL": "https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YOUR_WEBHOOK_TOKEN",
+    "topggToken": "YOUR_TOPGG_API_TOKEN",
+    "voteChannelID": "YOUR_VOTE_CHANNEL_ID"
+}

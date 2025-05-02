@@ -1,8 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const { createSuccessEmbed, createErrorEmbed } = require('../../utils/embeds');
+const { SlashCommandBuilder, EmbedBuilder, PermissionsBitField } = require('discord.js');
 
 module.exports = {
-    category: 'moderation',
     data: new SlashCommandBuilder()
         .setName('kick')
         .setDescription('Kick a user from the server')
@@ -10,74 +8,41 @@ module.exports = {
             option
                 .setName('user')
                 .setDescription('The user to kick')
-                .setRequired(true))
+                .setRequired(true)
+        )
         .addStringOption(option =>
             option
                 .setName('reason')
-                .setDescription('The reason for the kick')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
-    
+                .setDescription('Reason for kicking')
+                .setRequired(false)
+        ),
     async execute(interaction) {
-        await interaction.deferReply();
-        
+        if (!interaction.member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
+            return interaction.reply({ content: 'You need Kick Members permission to use this command!', ephemeral: true });
+        }
+
         try {
-            const targetUser = interaction.options.getUser('user');
+            await interaction.deferReply();
+            const user = interaction.options.getUser('user');
             const reason = interaction.options.getString('reason') || 'No reason provided';
-            
-            // Check if the bot can kick members
-            if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.KickMembers)) {
-                return interaction.editReply({ 
-                    embeds: [createErrorEmbed('I don\'t have permission to kick members!')]
-                });
-            }
-            
-            // Get the target member
-            const targetMember = await interaction.guild.members.fetch(targetUser.id).catch(() => null);
-            
-            if (!targetMember) {
-                return interaction.editReply({ 
-                    embeds: [createErrorEmbed(`${targetUser.tag} is not in this server.`)]
-                });
-            }
-            
-            // Check if the target is kickable
-            if (!targetMember.kickable) {
-                return interaction.editReply({ 
-                    embeds: [createErrorEmbed(`I can't kick ${targetUser.tag}. They may have a higher role than me.`)]
-                });
-            }
-            
-            // Check if the user is trying to kick themselves
-            if (targetUser.id === interaction.user.id) {
-                return interaction.editReply({ 
-                    embeds: [createErrorEmbed('You cannot kick yourself!')]
-                });
-            }
-            
-            // Check if the target has a higher role
-            if (targetMember.roles.highest.position >= interaction.member.roles.highest.position 
-                && interaction.user.id !== interaction.guild.ownerId) {
-                return interaction.editReply({ 
-                    embeds: [createErrorEmbed(`You can't kick ${targetUser.tag} because they have a higher or equal role.`)]
-                });
-            }
-            
-            // Kick the user
-            await targetMember.kick(`${interaction.user.tag}: ${reason}`);
-            
-            // Send success message
-            const successEmbed = createSuccessEmbed(`Successfully kicked ${targetUser.tag} from the server.`)
-                .addFields({ name: 'Reason', value: reason })
-                .setFooter({ text: `Kicked by ${interaction.user.tag}` });
-            
-            await interaction.editReply({ embeds: [successEmbed] });
-            
+            const member = await interaction.guild.members.fetch(user.id);
+
+            await member.kick(reason);
+            const embed = new EmbedBuilder()
+                .setTitle('🥾 User Kicked')
+                .setDescription(`${user.tag} has been kicked from the server.`)
+                .addFields(
+                    { name: 'Reason', value: reason, inline: true },
+                    { name: 'Moderator', value: interaction.user.tag, inline: true }
+                )
+                .setColor('#FF4500')
+                .setTimestamp();
+
+            console.log(`Kicked user ${user.tag} in ${interaction.guild.name} by ${interaction.user.tag}`);
+            await interaction.editReply({ embeds: [embed] });
         } catch (error) {
-            console.error('Error in kick command:', error);
-            await interaction.editReply({ 
-                embeds: [createErrorEmbed('There was an error while kicking the user.')]
-            });
+            console.error(`Error executing /kick in ${interaction.guild.name}: ${error.message}`);
+            await interaction.editReply({ content: 'An error occurred while kicking the user!', ephemeral: true });
         }
     },
 };
