@@ -31,10 +31,10 @@ client.player.extractors.register(SoundCloudExtractor, {});
 // Top.gg setup
 const topgg = new Topgg.Api(topggToken);
 const app = express();
-const webhook = new Topgg.Webhook('your_webhook_auth'); // Replace with secure auth key
 
-app.post('/topgg-vote', webhook.listener(async vote => {
+app.post('/topgg-vote', async (req, res) => {
     try {
+        const vote = req.body;
         const user = await client.users.fetch(vote.user);
         const guild = client.guilds.cache.find(g => g.members.cache.has(vote.user)) || { name: 'Unknown Server', id: 'N/A' };
         await creditSchema.updateOne(
@@ -62,10 +62,12 @@ app.post('/topgg-vote', webhook.listener(async vote => {
         }
 
         console.log(`Vote received from ${user.tag} in ${guild.name}`);
+        res.status(200).send('Vote processed successfully');
     } catch (error) {
         console.error(`Error processing Top.gg vote: ${error.message}`);
+        res.status(500).send('Error processing vote');
     }
-}));
+});
 
 app.listen(8088, () => console.log('Top.gg webhook server running on port 8088'));
 
@@ -377,12 +379,17 @@ client.once(Events.ClientReady, async readyClient => {
 
     // ASCII art for startup
     const asciiArt = `
-   _____ _            _          ____              
-  / ____| |          | |        |  _ \\             
- | |    | |__   _ __ | |__   ___| |_) | ___   ___  
- | |    | '_ \\ | '_ \\| '_ \\ / __|  _ < / _ \\ / __| 
- | |____| | | || |_) | |_) | (__| |_) | (_) | (__  
-  \\_____|_| |_|_.__/ |_.__/ \\___|____/ \\___/ \\___|
+    
+  ██████  ██▓███   ▄▄▄       ██▀███   ██ ▄█▀ ▄▄▄▄    ▒█████  ▄▄▄█████▓
+▒██    ▒ ▓██░  ██▒▒████▄    ▓██ ▒ ██▒ ██▄█▒ ▓█████▄ ▒██▒  ██▒▓  ██▒ ▓▒
+░ ▓██▄   ▓██░ ██▓▒▒██  ▀█▄  ▓██ ░▄█ ▒▓███▄░ ▒██▒ ▄██▒██░  ██▒▒ ▓██░ ▒░
+  ▒   ██▒▒██▄█▓▒ ▒░██▄▄▄▄██ ▒██▀▀█▄  ▓██ █▄ ▒██░█▀  ▒██   ██░░ ▓██▓ ░ 
+▒██████▒▒▒██▒ ░  ░ ▓█   ▓██▒░██▓ ▒██▒▒██▒ █▄░▓█  ▀█▓░ ████▓▒░  ▒██▒ ░ 
+▒ ▒▓▒ ▒ ░▒▓▒░ ░  ░ ▒▒   ▓▒█░░ ▒▓ ░▒▓░▒ ▒▒ ▓▒░▒▓███▀▒░ ▒░▒░▒░   ▒ ░░   
+░ ░▒  ░ ░░▒ ░       ▒   ▒▒ ░  ░▒ ░ ▒░░ ░▒ ▒░▒░▒   ░   ░ ▒ ▒░     ░    
+░  ░  ░  ░░         ░   ▒     ░░   ░ ░ ░░ ░  ░    ░ ░ ░ ░ ▒    ░      
+      ░                 ░  ░   ░     ░  ░    ░          ░ ░           
+                                                  ░                  
 
 `;
     console.log(asciiArt);
